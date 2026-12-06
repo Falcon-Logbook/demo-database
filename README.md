@@ -19,7 +19,7 @@ This repo is data, not code. The app lives at [Falcon-Logbook/app](https://githu
 | **Crew** | 30 pilots, all invented |
 | **Routes** | 134 saved routes |
 | **Hours** | about 1,885 hours, with 685 hours at night |
-| **Airports** | the full Falcon airport database, 28,298 entries |
+| **Airports** | the full Falcon airport database, 28,417 entries |
 | **Extras** | 11 expiries, 4 currencies, a filled-in dashboard |
 
 The logbook moves from club flying in a Cessna 172, through twin time in a Baron and a regional
@@ -60,21 +60,22 @@ falcon_mcp --db /path/to/falcon_demo.sqlite
 Then ask things like "how many night hours did I fly in the last 90 days?" or "what is my
 most-flown route?".
 
-The file is schema 25, and a server that caps at an older schema refuses it before the first query.
-The MCP server accepts 18 to 25 on `main` ([Falcon-Logbook/mcp#208](https://github.com/Falcon-Logbook/mcp/pull/208));
-a build from before that bump caps at 20 or 24 and refuses this file with "Falcon DB schema version
-25 is newer than the supported ...". Use a build that includes the bump, and check `--version` first
-if you are not sure which one you have.
+The file is baseline schema 1, and a current app (2026.12 or later) opens it as-is. The MCP server
+accepts it once the fix for [Falcon-Logbook/mcp#220](https://github.com/Falcon-Logbook/mcp/issues/220)
+lands ([PR #223](https://github.com/Falcon-Logbook/mcp/pull/223)); a 0.7.0 build sets its floor at 18
+and refuses this file before the first query with "Falcon DB schema version 1 ... is older than the
+supported 18". Use a build that includes the bump, and check `--version` first if you are not sure
+which one you have.
 
 ### With any SQLite client
 
-The database uses the standard Falcon schema (version 25, app 0.0.16+). `schema.sql` has the full
-DDL. Times are integer minutes, dates are unix seconds, and a boolean is 0 or 1.
+The database uses the standard Falcon baseline schema (version 1, app 2026.12+). `schema.sql` has
+the full DDL. Times are integer minutes, dates are unix seconds, and a boolean is 0 or 1.
 
 | File | What it is |
 | :--- | :--- |
 | `falcon_demo.sqlite` | The ready-to-use demo logbook |
-| `schema.sql` | Falcon schema version 25 |
+| `schema.sql` | Falcon baseline schema version 1 |
 
 `python3 tools/check_demo_db.py` opens the file and fails when the schema version, the version
 ledger, the airport count or the counts above stop matching. Pass `--airports-csv` to compare the
@@ -91,7 +92,7 @@ airport table against the app's current list.
 - Flight dates are stored at 10:00 UTC so the calendar date renders correctly in most time zones.
 - Route distances are great-circle distances between the two airports.
 - `saved_routes.id` is a UUID and `flights.route_id` holds that text, so join the two tables on
-  those columns (schema 21 widened `route_id` from an integer).
+  those columns (both are TEXT in the baseline).
 - Simulator sessions are ordinary logbook entries with `is_simulator = 1`, including the type
   rating courses for the Metro, 737, A320, 747, 787, A350 and Concorde.
 

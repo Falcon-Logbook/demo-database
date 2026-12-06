@@ -37,8 +37,8 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 # What the repo promises. Keep these in step with README.md and schema.sql.
-EXPECTED_SCHEMA_VERSION = 25
-EXPECTED_AIRPORTS = 28298  # app/assets/data/airports.csv at app 0.0.15
+EXPECTED_SCHEMA_VERSION = 1
+EXPECTED_AIRPORTS = 28417  # app/assets/data/airports.csv at app 2026.12
 EXPECTED_FLIGHTS = 486
 EXPECTED_MONTHS = 60
 EXPECTED_FIRST_MONTH = "2021-11"
@@ -196,6 +196,30 @@ def run(conn: sqlite3.Connection, check: Checker, airports_csv: Path | None) -> 
         "flights has no legacy hobbs columns",
         not {"hobbs_start", "hobbs_stop"} & set(column_names(conn, "flights")),
     )
+    for column in ("cross_country_time", "solo_time"):
+        check.check(
+            f"flights.{column} exists",
+            column in column_names(conn, "flights"),
+        )
+    flights_settings_columns = column_names(conn, "flights_settings")
+    for column in (
+        "show_takeoff_counts",
+        "show_landing_counts",
+        "show_drafts_badge",
+        "fmc_date_source",
+    ):
+        check.check(
+            f"flights_settings.{column} exists",
+            column in flights_settings_columns,
+        )
+    check.check(
+        "expiry_settings.currency_warning_percent exists",
+        "currency_warning_percent" in column_names(conn, "expiry_settings"),
+    )
+    tables = {
+        row[0] for row in query("SELECT name FROM sqlite_master WHERE type = 'table'")
+    }
+    check.check("flight_taps table exists", "flight_taps" in tables)
 
     print("airports")
     airports = query("SELECT COUNT(*) FROM airports").fetchone()[0]
