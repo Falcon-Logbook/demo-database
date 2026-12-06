@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the Falcon demo logbook database.
 
-Builds a complete Falcon (schema v25) SQLite file from the schema in
+Builds a complete Falcon (baseline schema v1) SQLite file from the schema in
 schema.sql and a deterministic, hand-curated sample of flights.
 
 The logbook is demo data: one fictional pilot, five years, nine aircraft
@@ -249,38 +249,14 @@ CREW_NAMES = [
 ]
 
 VERSION_LEDGER = [
-    (1, '0.0.1', 'Initial schema with all tables.', 1),
-    (2, '0.0.12+1', 'Added unique index uq_aircraft_registration on aircraft(country_code, registration).', 1),
-    (3, '0.0.12+1', 'Added version ledger table for tracking schema history.', 1),
-    (4, '0.1.0', 'Added owner_id column to user_limits table for multi-user sync support.', 1),
-    (5, '0.1.0', 'Added created_at and updated_at columns to user_limits table for sync support.', 1),
-    (6, '0.1.0', 'Schema version 6 baseline.', 1),
-    (7, '0.1.0', 'Ensured created_at and updated_at columns exist on user_limits table.', 1),
-    (8, '0.1.0', 'Ensured created_at and updated_at columns exist on user_limits table.', 1),
-    (9, '0.1.0', 'Normalized corrupted millisecond timestamps to unix seconds across all sync tables.', 1),
-    (10, '0.1.0', 'Added show_logbook_view column to flights_settings table for logbook table view.', 1),
-    (11, '0.1.0', 'Added show_flight_number column to flights_settings table.', 1),
-    (12, '0.1.0', 'Removed enable_analytics column from app_settings table.', 1),
-    (13, '0.1.0', 'Widened sync_deletions.row_id from INTEGER to TEXT to support text primary keys (user_limits).', 1),
-    (14, '0.1.0', 'Removed unused hangar_doors_sound column from app_settings.', 1),
-    (15, '0.1.0', 'Removed unused last_selected_tab column from general_settings, added composite index on flights(owner_id, updated_at), and added created_at defaults to flights_settings and routes_settings.', 1),
-    (16, '0.1.0', 'Renamed the date-based currencies feature to expiries and the metric-based user_limits feature to user_currency, including sidebar settings columns, nav keys, startup tab, sync deletions, and dashboard widget JSON.', 1),
-    (17, '0.1.0', 'Added idx_flights_route index on flights(route_id).', 1),
-    (18, '0.1.0', 'Converted the id columns of the 10 sync tables from BIGINT to UUID text to prevent cross-device primary key collisions.', 1),
-    (19, '0.1.0', 'Stored raw calculate-time inputs (mode, start, stop, hobbs) on flights.', 1),
-    (20, '0.0.14', 'Scheduled (roster) departure/arrival times on flights; drafts keep total_time null.', 1),
-    (21, '0.0.15', 'Converted saved_routes ids from BIGINT to UUID text and flights.route_id from BIGINT to TEXT; saved_routes now syncs with the other tables.', 1),
-    (22, '0.0.15', 'Airport latitude and longitude are nullable; a missing coordinate is stored as NULL, not 0.', 1),
-    (23, '0.0.15', 'Airports gained a nullable retired_at marker for rows an upstream release dropped; retired rows stay resolvable but leave picker search.', 1),
-    (24, '0.0.15', 'app_settings.text_scale stores the Appearance text size step the app resolves into its MediaQuery text scaler.', 1),
-    (25, '0.0.16', 'Renamed flights.hobbs_start and hobbs_stop to difference_start and difference_stop.', 1),
+    (1, '2026.12', 'Baseline schema for the first public release.', 1),
 ]
 
 # The highest ledger row is the schema version this file is built at. schema.sql
 # must declare the same PRAGMA user_version; build() refuses to write otherwise.
 SCHEMA_VERSION = VERSION_LEDGER[-1][0]
 
-# Matches AirportSeedService._seedFormatVersion in the app at 0.0.15. The app
+# Matches AirportSeedService._seedFormatVersion in the app at 2026.12. The app
 # only skips reseeding the airport table when the stored general_settings value
 # is "v<seed format>:<md5 of the bundled CSV>". Storing the same fingerprint
 # keeps the demo from reseeding its 28k airports the first time it is opened.
