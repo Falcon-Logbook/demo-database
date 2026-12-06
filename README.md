@@ -61,10 +61,11 @@ Then ask things like "how many night hours did I fly in the last 90 days?" or "w
 most-flown route?".
 
 The file is baseline schema 1, and a current app (2026.12 or later) opens it as-is. The MCP server
-accepts it once [Falcon-Logbook/mcp#220](https://github.com/Falcon-Logbook/mcp/pull/220) lands; a
-0.7.0 build sets its floor at 18 and refuses this file before the first query with "Falcon DB schema
-version 1 ... is older than the supported 18". Use a build that includes the bump, and check
-`--version` first if you are not sure which one you have.
+accepts it once the fix for [Falcon-Logbook/mcp#220](https://github.com/Falcon-Logbook/mcp/issues/220)
+lands ([PR #223](https://github.com/Falcon-Logbook/mcp/pull/223)); a 0.7.0 build sets its floor at 18
+and refuses this file before the first query with "Falcon DB schema version 1 ... is older than the
+supported 18". Use a build that includes the bump, and check `--version` first if you are not sure
+which one you have.
 
 ### With any SQLite client
 
@@ -91,7 +92,7 @@ airport table against the app's current list.
 - Flight dates are stored at 10:00 UTC so the calendar date renders correctly in most time zones.
 - Route distances are great-circle distances between the two airports.
 - `saved_routes.id` is a UUID and `flights.route_id` holds that text, so join the two tables on
-  those columns (schema 21 widened `route_id` from an integer).
+  those columns (both are TEXT in the baseline).
 - Simulator sessions are ordinary logbook entries with `is_simulator = 1`, including the type
   rating courses for the Metro, 737, A320, 747, 787, A350 and Concorde.
 
